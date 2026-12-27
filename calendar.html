@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ضيف الحصص للتقويم</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css">
+<style>a{color:var(--p)}a.btn:not(.o){color:var(--on-p)}html,body{overflow:auto;height:auto}main{padding-top:calc(env(safe-area-inset-top) + 20px)}a.btn{display:grid;place-items:center;text-decoration:none}</style>
+</head>
+<body>
+<main id="m"></main>
+<script src="lib/pako.js"></script>
+<script src="logic.js"></script>
+<script>
+(function () {
+  'use strict';
+  const m = document.getElementById('m'), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
+  let ev = null;
+  try {
+    ev = L.unpack(location.hash.slice(1)).filter(e => L.D.valid(e.s)).map(e => ({ i: String(e.i).replace(/[^\w-]/g, ''), t: String(e.t), s: e.s, m: +e.m || 0, u: +e.u || 60, a: (Array.isArray(e.a) ? e.a : []).map(Number).filter(n => n >= 0) }));
+  } catch (e) { }
+  if (!ev || !ev.length) { m.append(el('p', 'card ctr', 'اللينك ده ناقص. ارجع لتطبيق لوبيتال حصص ودوس "ضيف للتقويم" تاني.')); return; }
+  const link = (list, cls, txt) => { const a = el('a', cls, txt); a.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(L.ics(list)); if (!/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)) a.download = 'hessas.ics'; return a; };
+  const top = el('div', 'card');
+  top.append(el('h2', '', 'ضيف الحصص لتقويم الآيفون'), el('p', '', 'دوس الزرار، وبعدين "إضافة الكل". التقويم هو اللي هينبّهك قبل كل حصة، كل أسبوع.'), link(ev, 'btn big', 'ضيف كل الحصص (' + ev.length + ')'));
+  const each = el('div', 'card');
+  each.append(el('h2', '', 'أو ضيفهم واحدة واحدة'));
+  for (const e of ev) {
+    const r = el('div', 'row'), t = el('div', 'grow');
+    t.append(el('div', '', e.t), el('div', 'mut sm', L.Fmt.day(L.D.dow(e.s)) + ' ' + L.Fmt.time(e.m) + (e.a.length ? ' • 🔔 ' + e.a.map(a => a ? 'قبلها بـ ' + L.Fmt.minutes(a) : 'وقتها').join('، ') : '')));
+    const b = link([e], 'btn o', 'ضيف'); b.style.flex = 'none';
+    r.append(t, b); each.append(r);
+  }
+  const alt = el('p', 'mut sm', 'مافتحش التقويم؟ '), b2 = el('a', '', 'جرّب الطريقة التانية');
+  b2.href = URL.createObjectURL(new Blob([L.ics(ev)], { type: 'text/calendar' })); top.append(alt); alt.append(b2);
+  m.append(top, each, el('p', 'mut sm ctr', 'بعد ما تخلص، اقفل الصفحة دي وارجع للتطبيق من أيقونته.'));
+})();
+</script>
+</body>
+</html>
